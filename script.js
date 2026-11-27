@@ -1,4 +1,10 @@
 (function(){
+  /* Round of 32 ("Rnd of 32/Pre-Quals" on the class tab): one slot per row,
+     rows 6–37, car number in `col` (driver +1 col, time +2). Match n is rows
+     4+2n and 5+2n, and each pair feeds one Round of 16 slot (rows 6–7 → H7). */
+  const r32 = col => Array.from({length:16}, (_,i) =>
+    ({ match:i+1, slot1:col+(6+2*i), slot2:col+(7+2*i) }));
+
   /* =================================================================
      CONFIG
      ================================================================= */
@@ -51,6 +57,7 @@
       categories: [
         { name: 'BimmaCup', gid: '2038855303',
           rounds: {
+            R32: r32('D'),
             R16: [
               { match:8, slot1:'H7', slot2:'H9' },
               { match:1, slot1:'H11',  slot2:'H13'  },
@@ -130,6 +137,7 @@
         },
         { name: 'AWD', gid: '2111958111',
           rounds: {
+            R32: r32('D'),
             R16: [
               { match:8, slot1:'H7',   slot2:'H9'   },
               { match:1, slot1:'H11',  slot2:'H13'  },
@@ -263,7 +271,9 @@
   /* ===== RENDER OVERALL (with FLIP) ===== */
   function renderOverall(rows){
     list.style.zoom=''; // reset zoom so FLIP measurements are at 1:1 scale
-    const first={}; [...list.children].forEach(r=> first[r.dataset.id]=r.getBoundingClientRect().top);
+    // Rows on another Overall page have no box; leaving them out of `first` lets
+    // them fade in rather than slide from the top of the screen.
+    const first={}; [...list.children].forEach(r=>{ const b=r.getBoundingClientRect(); if(b.height) first[r.dataset.id]=b.top; });
     const leaderMs=rows[0]?.ms ?? null;
     list.innerHTML='';
     rows.forEach((d,idx)=>{
@@ -272,6 +282,9 @@
       if(prev!=null&&prev>pos){trend='up'; sym='▲'+(prev-pos);} else if(prev!=null&&prev<pos){trend='down'; sym='▼'+(pos-prev);}
       const row=document.createElement('div');
       row.className='lb__row'+(pos===1?' p1':pos===2?' p2':pos===3?' p3':''); row.dataset.id=d.id;
+      // Keep the current Overall page on screen through a rebuild (scaleTvList
+      // re-checks the split a frame later).
+      if(tvOvRange&&(idx<tvOvRange.from||idx>=tvOvRange.to)) row.classList.add('tvpage-off');
       const gap=d.ms===leaderMs?'FASTEST':fmtGap(d.ms-leaderMs);
       const roundShort=d.round?'QF'+((d.round.match(/\d+/)||[''])[0]):'';
       const roundLbl=roundShort?`<span class="lb__round">${roundShort}</span>`:'';
@@ -418,7 +431,7 @@
     // Resume the cycle ON the heats grid. Restarting it from the top would flip to
     // Overall Fastest the instant the spotlight faded, which reads as a glitch.
     if(tvOn&&!CONFIG.qfTvSideBySide&&!tvQfInterval){
-      tvQfInterval=setInterval(()=>setTvQf((tvQfCat+1)%2), CONFIG.qfTvCycleMs);
+      tvQfInterval=setInterval(nextTvQf, CONFIG.qfTvCycleMs);
     }
   }
 
@@ -609,33 +622,68 @@
   /* ===== TV "OVERALL FASTEST" AUTO-FIT =====
      Keeps the Overall list clear of the credit footer.
      - Side-by-side TV mode: the list lives in a narrow column, so shrink-to-fit (zoom).
-     - Solo/cycling mode: when the single column would reach the footer, split it into
-       enough side-by-side columns that everything fits above the footer (no zoom). */
-  function scaleTvList(){
-    list.style.zoom='';
+     - Solo/cycling mode: one column if it fits, else two. Never more than two — at
+       three or four columns the full-size times squeezed the driver names to nothing.
+       A field too big for two columns is split into PAGES (e.g. 42 drivers → 1–21,
+       22–42), each shown at full size as its own screen in the qualifying cycle. */
+  let tvOvPage=0, tvOvPages=1, tvOvRange=null;   // tvOvRange = rows on screen while paged
+  const ovLabel=el('lbOverall').querySelector('.lb__viewlabel');
+  function clearOverallPaging(){
+    tvOvRange=null; tvOvPages=1;
     list.classList.remove('tvcols');
     list.style.removeProperty('height');
     list.style.removeProperty('--tvcols');
+    [...list.children].forEach(r=>r.classList.remove('tvpage-off'));
+    if(ovLabel) ovLabel.textContent='Overall Fastest';
+  }
+  function scaleTvList(){
+    list.style.zoom='';
+    const solo=tvOn&&root.classList.contains('tvsolo');
+    // In solo mode the paging is left in place until the new layout is worked out,
+    // so a ten-second poll doesn't flash the whole field for a frame.
+    if(!solo) clearOverallPaging();
     if(!tvOn) return;
     requestAnimationFrame(()=>{
-      const listRect=list.getBoundingClientRect();
       // Cap against the credit footer's actual top edge (the header height varies,
       // so a fixed estimate would let the list run under the footer).
       const credit=root.querySelector('.lb__credit');
       const limitBottom=credit?credit.getBoundingClientRect().top-8
                               :el('lbViews').getBoundingClientRect().bottom-4;
-      const availH=limitBottom-listRect.top;
+      const availH=limitBottom-list.getBoundingClientRect().top;
+      if(!(availH>0)) return;
+      if(solo){ pageOverall(availH); return; }
       const listH=list.scrollHeight;
-      if(!(listH>availH&&availH>0)) return;   // fits above the footer — nothing to do
-      if(root.classList.contains('tvsolo')){
-        const cols=Math.max(2, Math.ceil(listH/availH));
-        list.style.setProperty('--tvcols', cols);
-        list.style.height=availH+'px';
-        list.classList.add('tvcols');
-      } else {
-        list.style.zoom=String(Math.max(0.55,availH/listH).toFixed(3));
-      }
+      if(listH>availH) list.style.zoom=String(Math.max(0.55,availH/listH).toFixed(3));
     });
+  }
+  /* Works from one row's height (not the list's), so it gives the same answer
+     whether or not the list is currently paged. */
+  function pageOverall(availH){
+    const rows=[...list.children], n=rows.length;
+    const sample=rows.find(r=>!r.classList.contains('tvpage-off'));
+    if(!sample){ tvOvPage=0; clearOverallPaging(); return; }
+    const gap=parseFloat(getComputedStyle(list).rowGap)||0;
+    const perCol=Math.max(1,Math.floor((availH+gap)/(sample.offsetHeight+gap)));
+    if(n<=perCol){ tvOvPage=0; clearOverallPaging(); return; }   // one column fits
+    tvOvPages=Math.ceil(n/(perCol*2));
+    const perPage=Math.ceil(n/tvOvPages);   // balanced: 42 → 21 + 21, not 22 + 20
+    if(tvOvPage>=tvOvPages) tvOvPage=0;
+    const from=tvOvPage*perPage, to=Math.min(n,from+perPage);
+    tvOvRange={from,to};
+    rows.forEach((r,i)=>r.classList.toggle('tvpage-off',i<from||i>=to));
+    list.style.setProperty('--tvcols',2);
+    list.style.height=availH+'px';
+    list.classList.add('tvcols');
+    if(ovLabel) ovLabel.textContent=tvOvPages>1?`Overall Fastest · ${from+1}–${to}`:'Overall Fastest';
+  }
+  /* Fades the list out, swaps page, fades back in. */
+  function flipOverallPage(p){
+    const ov=el('lbOverall');
+    ov.classList.add('pgfade');
+    setTimeout(()=>{
+      tvOvPage=p; scaleTvList();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.remove('pgfade')));
+    },400);
   }
 
   /* Same shrink-to-fit for the heats grid. Once it wraps to two rows (4+ qualifying
@@ -662,15 +710,23 @@
   function setTvQf(i){ tvQfCat=i;
     el('lbOverall').classList.toggle('qf-hidden', i!==0);
     el('lbHeats').classList.toggle('qf-hidden', i!==1);
+    // Leaving Overall: once it has faded out, rewind it to page 1 so it comes
+    // back from the top next time round.
+    if(i===1&&tvOvPage!==0){ tvOvPage=0; setTimeout(()=>{ if(tvQfCat===1) scaleTvList(); },500); }
     if(tvOn) requestAnimationFrame(i===0?scaleTvList:scaleTvHeats); }
+  /* One step of the cycle: Overall page 1 → page 2 → … → Heats → Overall page 1. */
+  function nextTvQf(){
+    if(tvQfCat===0&&tvOvPage<tvOvPages-1) flipOverallPage(tvOvPage+1);
+    else setTvQf(tvQfCat===0?1:0);
+  }
   /* Separate from startQfCycle so the dwell time can be changed mid-session
      without snapping the display back to Overall. */
   function armQfCycle(){
     clearInterval(tvQfInterval);
-    tvQfInterval=setInterval(()=>setTvQf((tvQfCat+1)%2), CONFIG.qfTvCycleMs);
+    tvQfInterval=setInterval(nextTvQf, CONFIG.qfTvCycleMs);
   }
   function startQfCycle(){
-    root.classList.add('tvsolo'); setTvQf(0);
+    root.classList.add('tvsolo'); tvOvPage=0; setTvQf(0);
     armQfCycle();
   }
   function stopQfCycle(){
@@ -704,7 +760,7 @@
     appliedQfSideBySide=null; applyQfLayout(); applyAdsMode();
     showTvExit(); requestAnimationFrame(()=>{ scaleTvList(); scaleTvHeats(); }); if(root.requestFullscreen) root.requestFullscreen().catch(()=>{}); }
   // keepFs means we're switching Qualifying⟷Knockout TV, so ads carry on uninterrupted.
-  function exitTV(keepFs){ tvOn=false; hideHeatSpot(); root.classList.remove('tv'); stopQfCycle(); appliedQfSideBySide=null; list.style.zoom=''; grid.style.zoom=''; clearTimeout(tvHideTimer); tvExit.classList.remove('show'); if(!keepFs){ applyAdsMode(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } }
+  function exitTV(keepFs){ tvOn=false; hideHeatSpot(); root.classList.remove('tv'); stopQfCycle(); appliedQfSideBySide=null; clearOverallPaging(); tvOvPage=0; list.style.zoom=''; grid.style.zoom=''; clearTimeout(tvHideTimer); tvExit.classList.remove('show'); if(!keepFs){ applyAdsMode(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } }
   document.addEventListener('mousemove',()=>{ if(tvOn||ktvOn) showTvExit(); });
   // TV build: a single "Start TV" launcher (a real user click → fullscreen is allowed).
   const startScreen=el('lbStart');
@@ -780,9 +836,21 @@
   const KO_HEADER_ROW = 5;            // every class tab carries the round header on row 5
   const KO_FINAL_RE   = /^final$/i;   // the sheet's own label above the first finalist
 
+  /* Two-stage bracket when there's a Round of 32. While it runs, show ONLY
+     Round of 32 + Round of 16 (who's racing, and where they go). The moment the
+     first Round of 16 time lands, drop Round of 32 and show the usual Round of
+     16 → Finals. Keyed off a Round of 16 TIME, not names: byes and seeds fill
+     Round of 16 slots before Round of 32 has finished. */
+  function applyR32Phase(rounds){
+    if(!rounds.R32) return;
+    const r16Started=(rounds.R16||[]).some(m=>parseTime(m.slot1.time)!=null||parseTime(m.slot2.time)!=null);
+    if(r16Started) delete rounds.R32;
+    else Object.keys(rounds).forEach(rk=>{ if(rk!=='R32'&&rk!=='R16') delete rounds[rk]; });
+  }
+
   /* --- One fetch per category covering the whole tab --- */
   function loadOneKnockoutTab(catCfg, cb){
-    const ROUND_KEYS=['R16','QF','SF','F'];
+    const ROUND_KEYS=['R32','R16','QF','SF','F'];
 
     let fetchedRows=[], colIdx={}, rowShift=0;
 
@@ -843,10 +911,18 @@
       // height evenly among its matches, so dropping the ones the sheet has not
       // filled in yet makes the survivors close ranks and stop lining up with the
       // round they feed. Empty slots already render as "TBD".
-      const hasData=rk=>(roundResults[rk]||[]).some(m=>m.slot1.car||m.slot1.driver||m.slot2.car||m.slot2.driver);
+      /* Round of 32 is the exception: its unused slots are pre-filled "Bye", and a
+         lone driver against a Bye is just seeding, so it only counts as running
+         when at least one match has a real driver on BOTH sides. Otherwise the
+         bracket starts at the Round of 16 as before. */
+      const realSlot=s=>!!(s.car||s.driver)&&s.car!=='Bye'&&s.driver!=='Bye';
+      const hasData=rk=>(roundResults[rk]||[]).some(m=> rk==='R32'
+        ? realSlot(m.slot1)&&realSlot(m.slot2)
+        : m.slot1.car||m.slot1.driver||m.slot2.car||m.slot2.driver);
       const firstLive=ROUND_KEYS.findIndex(hasData);
       const rounds={};
       if(firstLive>=0) ROUND_KEYS.slice(firstLive).forEach(rk=>{ if(roundResults[rk]) rounds[rk]=roundResults[rk]; });
+      applyR32Phase(rounds);
 
       const fm=rounds['F'];
       if(fm&&fm.length){
@@ -883,17 +959,18 @@
   /* --- render bracket for one category --- */
   function renderBracket(catData){
     const bracket=el('lbBracket');
-    const bempty=msg=>{ bracket.innerHTML='<div class="lb__bempty">'+msg+'</div>'; };
+    const bempty=msg=>{ bracket.innerHTML='<div class="lb__bempty">'+msg+'</div>';
+      bracket.classList.remove('has-r32'); fitKtvBracket(); };
     if(!catData){ bempty('No data yet — check the sheet is shared ("Anyone with link") and published to the web, and that the CONFIG cell references still match the tab layout.'); return; }
     if(catData.error){ bempty(catData.error); return; }
     if(!Object.keys(catData.rounds||{}).length){ bempty('Bracket not started yet.'); return; }
-    const ROUND_LABELS={R16:'Round of 16', QF:'Quarter-Finals', SF:'Semi-Finals', F:'Finals'};
-    const ROUNDS=['R16','QF','SF','F'];
+    const ROUND_LABELS={R32:'Round of 32', R16:'Round of 16', QF:'Quarter-Finals', SF:'Semi-Finals', F:'Finals'};
+    const ROUNDS=['R32','R16','QF','SF','F'];
     let html='';
     ROUNDS.forEach(rk=>{
       const matches=catData.rounds[rk]||[];
       if(!matches.length) return;
-      html+=`<div class="lb__bround"><div class="lb__broundhead">${ROUND_LABELS[rk]||rk}</div><div class="lb__bmatches">`;
+      html+=`<div class="lb__bround r-${rk}"><div class="lb__broundhead">${ROUND_LABELS[rk]||rk}</div><div class="lb__bmatches">`;
       function mkMatch(m){
         let h=`<div class="lb__bmatchlabel">${rk==='F'?'Final':`${rk}#${m.match}`}</div>`;
         let adv1=false, adv2=false;
@@ -930,6 +1007,26 @@
       html+=`<div class="lb__bwinnerslot">${makeSlot({...displaySlot,winner:!!winnerSlot})}</div></div>`;
     }
     bracket.innerHTML=html;
+    bracket.classList.toggle('has-r32', !!(catData.rounds.R32||[]).length);
+    fitKtvBracket();
+  }
+
+  /* Knockout TV: the bracket has a fixed screen height. With a Round of 32 it
+     holds 32 slots a column, more than fit at normal size even in the compact
+     .has-r32 layout, so scale the whole bracket down until it fits — height and
+     width both, as the extra column can push a Winner column off the right. */
+  function fitKtvBracket(){
+    const b=el('lbBracket');
+    b.style.zoom=''; b.style.removeProperty('height'); b.style.removeProperty('width');
+    if(!ktvOn) return;
+    requestAnimationFrame(()=>{
+      const H=b.clientHeight, W=b.clientWidth;
+      const z=Math.min(1, H/b.scrollHeight, W/b.scrollWidth);
+      if(!(z<0.995)) return;
+      const zz=Math.max(0.45,z);
+      b.style.zoom=zz.toFixed(3);
+      b.style.height=(H/zz)+'px'; b.style.width=(W/zz)+'px';
+    });
   }
 
   /* --- category button wiring --- */
@@ -998,6 +1095,7 @@
     ktvOn=false;
     clearInterval(ktvInterval); ktvInterval=null;
     root.classList.remove('ktv');
+    fitKtvBracket();   // ktvOn is false now, so this just clears the TV scaling
     el('lbKtvLabel').style.opacity='0';
     clearTimeout(tvHideTimer); tvExit.classList.remove('show');
     if(!keepFs){ applyAdsMode(); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }

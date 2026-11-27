@@ -231,6 +231,11 @@
 .lb.tv.tvsolo #lbOverall .lb__list.tvcols{flex-flow:column wrap; align-content:flex-start; gap:.5vh 2vw;}
 .lb.tv.tvsolo #lbOverall .lb__list.tvcols > .lb__row{
   width:calc((100% - (var(--tvcols) - 1) * 2vw) / var(--tvcols));}
+/* Paged Overall Fastest (big fields): rows on other pages are taken out, and the
+   list + its "Overall Fastest · 1–21" label fade while the page swaps. */
+.lb.tv.tvsolo #lbOverall .lb__row.tvpage-off{display:none;}
+.lb.tv.tvsolo #lbOverall .lb__list, .lb.tv.tvsolo #lbOverall .lb__viewlabel{transition:opacity .35s ease;}
+.lb.tv.tvsolo #lbOverall.pgfade .lb__list, .lb.tv.tvsolo #lbOverall.pgfade .lb__viewlabel{opacity:0;}
 .lb.tv .lb__viewlabel{display:block;}
 .lb.tv .lb__colhead{font-size:clamp(10px,.8vw,14px);}
 .lb.tv .lb__list{gap:.5vh;}
@@ -371,6 +376,14 @@
 .lb.ktv .lb__bname{font-size:clamp(12px,1.15vw,20px);}
 .lb.ktv .lb__btime{font-size:clamp(11px,1vw,20px);}
 .lb.ktv .lb__bwinner{min-width:clamp(160px,18vw,300px);}
+/* Round of 32 on the TV: 32 slots per column, so tighten everything up (script.js
+   fitKtvBracket scales down whatever still overflows). The R32 match labels go —
+   the R16#n labels beside them already say which pair feeds where. */
+.lb.ktv .lb__bracket.has-r32 .lb__bround{min-width:clamp(130px,15vw,260px);}
+.lb.ktv .lb__bracket.has-r32 .lb__bslot{padding:clamp(2px,.3vh,6px) clamp(6px,.6vw,12px);}
+.lb.ktv .lb__bracket.has-r32 .lb__bmatch{gap:2px;}
+.lb.ktv .lb__bracket.has-r32 .lb__bmatch .lb__bmatchlabel{margin-bottom:0;}
+.lb.ktv .lb__bracket.has-r32 .r-R32 .lb__bmatchlabel{display:none;}
 .lb.ktv .lb__bwinnerlabel{font-size:clamp(20px,2.5vw,44px);}
 .lb.ktv .lb__logo{height:80px;}
 .lb.ktv .lb__tvexit{display:block; opacity:0; pointer-events:none; transition:opacity .4s ease;}
