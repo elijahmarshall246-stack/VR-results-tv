@@ -1,4 +1,4 @@
-/* Picks which TV board runs: RallySprint (script.js, unchanged) or RallyCross
+/* Picks which TV board runs: RallySprint (rsweb.js + script.js) or RallyCross
    (rxtv.js + rxtv.css).
 
    It reads the Live Calendar (same sheet the boards use for the LIVE badge):
@@ -18,8 +18,8 @@
     eventsSheetId: '1ghHvvVe4kNnkVUbYTsBHxrfB2MLH-erhOCvlOBbU3Uc',
     eventsGid: '1914616841',
     boards: {
-      rs: { js: ['script.js'], css: [] },
-      rx: { js: ['rxtv.js?v=1'], css: ['rxtv.css?v=1'] },
+      rs: { js: ['rsweb.js?v=1', 'script.js?v=3'], css: [] },
+      rx: { js: ['rxweb.js?v=1', 'rxtv.js?v=2'], css: ['rxtv.css?v=1'] },
     },
     timeoutMs: 6000,     // give up on the calendar and run RallySprint after this
     recheckMs: 60000,

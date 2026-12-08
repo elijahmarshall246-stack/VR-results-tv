@@ -1,10 +1,4 @@
 (function(){
-  /* Round of 32 ("Rnd of 32/Pre-Quals" on the class tab): one slot per row,
-     rows 6–37, car number in `col` (driver +1 col, time +2). Match n is rows
-     4+2n and 5+2n, and each pair feeds one Round of 16 slot (rows 6–7 → H7). */
-  const r32 = col => Array.from({length:16}, (_,i) =>
-    ({ match:i+1, slot1:col+(6+2*i), slot2:col+(7+2*i) }));
-
   /* =================================================================
      CONFIG
      ================================================================= */
@@ -46,146 +40,17 @@
     eventsSheetId: '1ghHvvVe4kNnkVUbYTsBHxrfB2MLH-erhOCvlOBbU3Uc',
     eventsGid:   '1914616841',   // drives the header "LIVE" badge (any row live === "Yes")
     settingsGid: '1288723697',   // key|value config: Title, Date, ShowWinner, Show <category>
-    // Driver → class lookup (separate tab on the main sheet). Used to stamp each
-    // Overall row with the driver's class, mirroring the public website.
-    classFilter: { gid: '29911604', driverColumn: 'D', classColumn: 'A' },
+    // Results come from the RallySprint "Web" tab of MASTER Streaming RS, read by
+    // header label through rsweb.js (loaded first by loader.js): qualifying, every
+    // class's bracket and each driver's class, all from one poll. No cell
+    // addresses live here — moving a column on the Web tab can't break the TV.
+    webGid: '119230625',
     knockouts: {
-      showWinner: false,   // set to false to hide the Winner column
-      // Cell-reference config: set the car-number cell for each slot.
-      // Driver = same row, +1 column.  Time = same row, +2 columns.
-      // Adjust rows to match your actual sheet. W = winner car-number cell (optional).
-      categories: [
-        { name: 'BimmaCup', gid: '2038855303',
-          rounds: {
-            R32: r32('D'),
-            R16: [
-              { match:8, slot1:'H7', slot2:'H9' },
-              { match:1, slot1:'H11',  slot2:'H13'  },
-              { match:4, slot1:'H15',  slot2:'H17'  },
-              { match:5, slot1:'H19', slot2:'H21' },
-              { match:6, slot1:'H23', slot2:'H25' },
-              { match:3, slot1:'H27',  slot2:'H29'  },
-              { match:2, slot1:'H31',  slot2:'H33'  },
-              { match:7, slot1:'H35', slot2:'H37' },
-            ],
-            QF: [
-              { match:4, slot1:'L8',  slot2:'L12'  },
-              { match:1, slot1:'L16',  slot2:'L20'  },
-              { match:2, slot1:'L24',  slot2:'L28'  },
-              { match:3, slot1:'L32',  slot2:'L36'  },
-              
-            ],
-            SF: [
-              { match:2, slot1:'P10',  slot2:'P18'  },
-              { match:1, slot1:'P26',  slot2:'P34'  },
-            ],
-            F:  [{ match:1, slot1:'T14', slot2:'T30' }],
-            W:  'X22',
-          }
-        },
-        { name: 'BimmaCup Jr.', gid: '1123204078',
-          rounds: {
-            R16: [
-              { match:8, slot1:'C7',   slot2:'C9'   },
-              { match:1, slot1:'C11',  slot2:'C13'  },
-              { match:4, slot1:'C15',  slot2:'C17'  },
-              { match:5, slot1:'C19',  slot2:'C21'  },
-              { match:6, slot1:'C23',  slot2:'C25'  },
-              { match:3, slot1:'C27',  slot2:'C29'  },
-              { match:2, slot1:'C31',  slot2:'C33'  },
-              { match:7, slot1:'C35',  slot2:'C37'  },
-            ],
-            QF: [
-              { match:4, slot1:'G8',   slot2:'G12'  },
-              { match:1, slot1:'G16',  slot2:'G20'  },
-              { match:2, slot1:'G24',  slot2:'G28'  },
-              { match:3, slot1:'G32',  slot2:'G36'  },
-            ],
-            SF: [
-              { match:2, slot1:'K10',  slot2:'K18'  },
-              { match:1, slot1:'K26',  slot2:'K34'  },
-            ],
-            F:  [{ match:1, slot1:'O14', slot2:'O30' }],
-            W:  'S22',
-          }
-        },
-        { name: 'Touring', gid: '1830775932',
-          rounds: {
-            R16: [
-              { match:8, slot1:'C7',   slot2:'C9'   },
-              { match:1, slot1:'C11',  slot2:'C13'  },
-              { match:4, slot1:'C15',  slot2:'C17'  },
-              { match:5, slot1:'C19',  slot2:'C21'  },
-              { match:6, slot1:'C23',  slot2:'C25'  },
-              { match:3, slot1:'C27',  slot2:'C29'  },
-              { match:2, slot1:'C31',  slot2:'C33'  },
-              { match:7, slot1:'C35',  slot2:'C37'  },
-            ],
-            QF: [
-              { match:4, slot1:'G8',   slot2:'G12'  },
-              { match:1, slot1:'G16',  slot2:'G20'  },
-              { match:2, slot1:'G24',  slot2:'G28'  },
-              { match:3, slot1:'G32',  slot2:'G36'  },
-            ],
-            SF: [
-              { match:2, slot1:'K10',  slot2:'K18'  },
-              { match:1, slot1:'K26',  slot2:'K34'  },
-            ],
-            F:  [{ match:1, slot1:'O14', slot2:'O30' }],
-            W:  'S22',
-          }
-        },
-        { name: 'AWD', gid: '2111958111',
-          rounds: {
-            R32: r32('D'),
-            R16: [
-              { match:8, slot1:'H7',   slot2:'H9'   },
-              { match:1, slot1:'H11',  slot2:'H13'  },
-              { match:4, slot1:'H15',  slot2:'H17'  },
-              { match:5, slot1:'H19',  slot2:'H21'  },
-              { match:6, slot1:'H23',  slot2:'H25'  },
-              { match:3, slot1:'H27',  slot2:'H29'  },
-              { match:2, slot1:'H31',  slot2:'H33'  },
-              { match:7, slot1:'H35',  slot2:'H37'  },
-            ],
-            QF: [
-              { match:4, slot1:'L8',   slot2:'L12'  },
-              { match:1, slot1:'L16',  slot2:'L20'  },
-              { match:2, slot1:'L24',  slot2:'L28'  },
-              { match:3, slot1:'L32',  slot2:'L36'  },
-            ],
-            SF: [
-              { match:2, slot1:'P10',  slot2:'P18'  },
-              { match:1, slot1:'P26',  slot2:'P34'  },
-            ],
-            F:  [{ match:1, slot1:'T14', slot2:'T30' }],
-            W:  'X22',
-          }
-        },
-      ],
-    },
-
-    // The HEATS grid is the single source of truth.
-    // The "Overall Fastest" view is computed from it automatically.
-    heats: {
-      gid: '1005565792',
-      range: 'B5:V66',
-      runLabels: ['Qualifying 1','Qualifying 2','Qualifying 3','Qualifying 4'],
-      // Column indexes WITHIN the range (0 = first col of the range):
-      heatCol: 1,                      // the "Heat" number column (C, i.e. range B..V index 1)
-      blocks: [                        // one per qualifying run → [number, driver, time] columns
-        { num: 2, driver: 3, time: 4 },
-        { num: 7, driver: 8, time: 9 },
-        { num: 12, driver: 13, time: 14 },
-        { num: 17, driver: 18, time: 19 },
-      ],
-      entriesPerHeat: 2,               // drivers paired per heat
+      showWinner: false,   // overridden by the Settings sheet's ShowWinner
+      hidden: {},          // normalised class -> true, from "Show <Class> = No"
     },
   };
   const SENTINEL_MS = 30*60000;        // times >= 30:00 treated as "no time set"
-  // Pristine category list. CONFIG.knockouts.categories is re-derived from this on
-  // every settings poll, so a "Show <category>" toggle can be turned back ON live.
-  const ALL_CATEGORIES = CONFIG.knockouts.categories.slice();
 
   /* ===== TIME HELPERS ===== */
   function parseTimeRaw(v){
@@ -209,12 +74,6 @@
     var n=parseTimeRaw(v);
     return (typeof n==='number'&&isFinite(n)&&n>0)?n:null;
   }
-  /* Bracket slots print the RAW cell text, so they need their own check. Kept
-     deliberately separate from parseTime so genuine DNF/DNS text still shows. */
-  function isZeroTime(v){
-    var s=String(v==null?'':v).trim();
-    return /^[0:.]+$/.test(s)&&s.indexOf('0')>=0;
-  }
   function fmtTime(ms){ if(ms==null) return '—'; let t=Math.round(ms);
     const m=Math.floor(t/60000); t-=m*60000; const s=Math.floor(t/1000), mm=t-s*1000;
     return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+':'+String(mm).padStart(3,'0'); }
@@ -231,28 +90,9 @@
     el('lbQualifying').classList.toggle('hide',i!==0); el('lbKnockouts').classList.toggle('hide',i!==1);
     el('lbTitleSub').textContent = i===1 ? '· Knockouts' : '· Qualifying'; }
 
-  function avatarColor(n){let h=0;for(let i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return`hsl(${Math.abs(h)%360} 70% 62%)`;}
-  function initials(n){return n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();}
-  function normName(s){return String(s==null?'':s).trim().replace(/\s+/g,' ').toLowerCase();}
+  // Same key rsweb.js uses for its driver → class map.
+  function normName(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');}
   function classOf(driver){return driverToClass[normName(driver)]||'';}
-
-  /* ===== DRIVER → CLASS MAP (separate tab on the main sheet) ===== */
-  function loadClassMap(){
-    const cf=CONFIG.classFilter; if(!cf||!cf.gid) return;
-    loadOneRound(cf.gid, table=>{
-      if(!table) return; const map={};
-      // Columns by the ids gviz reports, so a blank leading column cannot shift them.
-      const colIdx={}; (table.cols||[]).forEach((col,i)=>{ if(col&&col.id) colIdx[col.id]=i; });
-      const dIdx=colIdx[cf.driverColumn], cIdx=colIdx[cf.classColumn];
-      if(dIdx==null||cIdx==null) return;
-      (table.rows||[]).forEach(r=>{ const cells=r.c||[];
-        const drv=String(cellVal(cells[dIdx])).trim(), cls=String(cellVal(cells[cIdx])).trim();
-        if(!drv||!cls) return;
-        if(/^class(es)?$/i.test(cls)||/^(category|categories)$/i.test(cls)||/^driver(\s*name)?$/i.test(drv)||/^name$/i.test(drv)) return;
-        map[normName(drv)]=cls; });
-      driverToClass=map;
-    });
-  }
 
   /* ===== DERIVE OVERALL FROM HEATS ===== */
   function deriveOverall(runs){
@@ -448,61 +288,26 @@
     else { const m=Math.floor(s/60), r=s%60; txt='updated '+m+'m'+(r?' '+r+'s':'')+' ago'; }
     el('lbUpdatedTxt').textContent=txt; },1000);
 
-  /* ===== LIVE: read heats grid via JSONP (works from file:// and cross-origin) ===== */
+  /* ===== LIVE: one read of the Web tab feeds qualifying, classes AND knockouts ===== */
+  const VRW=window.VRRsWeb;
   function loadLive(cb){
-    const h=CONFIG.heats;
-    const base=`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?gid=${h.gid}`+(h.range?`&range=${h.range}`:'');
-    const cbName='__gvizCb'+Date.now();
-    const script=document.createElement('script');
-    window[cbName]=function(resp){
-      delete window[cbName]; script.remove();
-      if(resp.status!=='ok'){
-        const msg=(resp.errors&&resp.errors[0]&&(resp.errors[0].detailed_message||resp.errors[0].message))||'unknown error';
-        el('lbErr').textContent='Sheet error: '+msg+' — ensure sheet is shared ("Anyone with link") and published to the web (File > Share > Publish to web).'; hideLoading(); markUpdated(false,false); return;
+    VRW.load(CONFIG.sheetId, {gid:CONFIG.webGid}, got=>{
+      if(!got.q && !got.k){
+        el('lbErr').textContent='Could not read the results sheet — check the "Web" tab is shared ("Anyone with link") and published to the web.';
+        hideLoading(); markUpdated(false,false); return;
       }
-      const rows=resp.table.rows||[];
-      const getVal=(r,c)=>{ if(c==null) return ''; const cell=rows[r]&&rows[r].c&&rows[r].c[c]; if(!cell) return ''; return cell.f!=null?cell.f:(cell.v!=null?String(cell.v):''); };
-      const runs=h.runLabels.map(l=>({label:l, heats:[]}));
-      const rowsByHeat={};
-      // Heat numbers are counted per run, NOT read off the shared heat column. That
-      // one column is aligned to Qualifying 1's rows, so a later run whose drivers
-      // sit on different rows inherited the wrong labels from it — Q3's Kurt and
-      // Jason share heat 1 in the sheet but came out as heats 1 and 2. Every
-      // entriesPerHeat drivers found down a run's own columns make one heat,
-      // numbered 1, 2, 3… The column is still read, but only to mark where the
-      // grid starts so heading rows above it are skipped.
-      const per=h.entriesPerHeat||2, seen=[];
-      let started=false;
-      for(let r=0;r<rows.length;r++){
-        if(String(getVal(r,h.heatCol)||'').trim()) started=true;
-        if(!started) continue;
-        h.blocks.forEach((b,bi)=>{
-          const num=String(getVal(r,b.num)||'').trim(), drv=String(getVal(r,b.driver)||'').trim();
-          if(!drv&&!num) return;
-          const n=seen[bi]||0; seen[bi]=n+1;
-          const heat=String(Math.floor(n/per)+1);
-          if(!rowsByHeat[bi]) rowsByHeat[bi]={};
-          if(!rowsByHeat[bi][heat]) rowsByHeat[bi][heat]=[];
-          rowsByHeat[bi][heat].push({num,driver:drv,ms:parseTime(getVal(r,b.time))});
-        });
-      }
-      h.blocks.forEach((b,bi)=>{ const map=rowsByHeat[bi]||{};
-        Object.keys(map).forEach(hn=>runs[bi].heats.push({heat:hn,entries:map[hn]})); });
-      // A qualifying run with nothing in the sheet is dropped rather than
-      // rendered as an empty column. The LAST run additionally needs at least one
-      // real time: a pre-loaded Qualifying 4 entry list would otherwise earn a
-      // permanently blank column at an event that only runs three rounds.
-      // Keyed off the last entry in runLabels, so a future Qualifying 5 inherits
-      // the rule. Q1-Q3 are never time-gated — that would hide a round while it
-      // is staging or part-way through its first heat.
-      const lastRun=h.runLabels.length-1;
-      cb(runs.filter((run,i)=> run.heats.length &&
-        (i!==lastRun || run.heats.some(ht=>ht.entries.some(e=>e.ms!=null)))));
-    };
-    script.onerror=function(){ delete window[cbName]; script.remove();
-      el('lbErr').textContent='Could not reach data'; hideLoading(); markUpdated(false,false); };
-    script.src=base+'&tqx=out:json;responseHandler:'+cbName;
-    document.head.appendChild(script);
+      const data=VRW.parse(got);
+      // Heats keep the Web tab's own numbering. A qualifying run with nothing in
+      // the sheet is dropped rather than rendered as an empty column, and
+      // Qualifying 4 or later additionally needs at least one real time: a
+      // pre-loaded Q4 entry list would otherwise earn a permanently blank column
+      // at an event that only runs three rounds. Q1-Q3 are never time-gated —
+      // that would hide a round while it is staging or part-way through its
+      // first heat.
+      data.runs=data.runs.filter(run=> run.heats.length &&
+        (parseInt(run.key.slice(1),10)<4 || run.heats.some(ht=>ht.entries.some(e=>e.ms!=null))));
+      cb(data);
+    });
   }
 
   /* ===== EVENTS / SETTINGS SHEET (separate spreadsheet, gviz JSONP) ===== */
@@ -576,16 +381,13 @@
       if(d.charAt(0)==='q') CONFIG.display='qualifying';
       else if(d.charAt(0)==='k') CONFIG.display='knockouts';
     }
-    // Category visibility: keep a category only if its "Show <name>" key is truthy
-    // (or absent, defaulting to shown). Re-derived from ALL_CATEGORIES rather than
-    // the current list so toggling a category back on brings it back.
-    const next=ALL_CATEGORIES.filter(cat=>{
-      const key='show'+cat.name.toLowerCase().replace(/[^a-z0-9]/g,'');
-      return (key in s)?truthy(s[key]):true;
-    });
-    const prev=CONFIG.knockouts.categories;
-    const changed=next.length!==prev.length||next.some((c,i)=>c!==prev[i]);
-    CONFIG.knockouts.categories=next;
+    // Category visibility: "Show <Class> = No" hides that class's bracket.
+    // Classes come from the Web tab, so any class can be hidden. Rebuilt from
+    // scratch on every read, so switching a class back on brings it back.
+    const hidden={};
+    Object.keys(s).forEach(k=>{ if(/^show./.test(k) && k!=='showwinner' && !truthy(s[k])) hidden[k.slice(4)]=true; });
+    const changed=JSON.stringify(hidden)!==JSON.stringify(CONFIG.knockouts.hidden);
+    CONFIG.knockouts.hidden=hidden;
     return changed;
   }
 
@@ -593,10 +395,9 @@
   function refreshSettings(){
     loadSettings(s=>{
       const catsChanged=applySettings(s);
-      if(catsChanged){
-        buildCatButtons();
-        activeCat=0; ktvCat=0; lastKnockoutStr='';
-        knockoutCycle();
+      if(catsChanged && lastData){
+        activeCat=0; ktvCat=0; lastKnockoutStr=''; catNamesStr='';
+        applyKnockouts(lastData);
       }
       applyDisplayMode();
       applyQfLayout();
@@ -606,17 +407,22 @@
   }
 
   /* ===== ORCHESTRATION ===== */
+  let lastData=null;
   function cycle(isInit){
-    const done=runs=>{
+    const done=data=>{
+      lastData=data;
+      driverToClass=data.classMap||{};
+      const runs=data.runs;
       const str=JSON.stringify(runs.map(r=>r.heats.map(h=>h.entries.map(e=>e.ms))));
       const changed=str!==lastDataStr; lastDataStr=str;
       renderHeats(runs); renderOverall(deriveOverall(runs));
+      applyKnockouts(data);
       hideLoading();
       if(!isInit) markUpdated(true,changed);
     };
     loadLive(done);
   }
-  function start(){ loadClassMap(); cycle(true); markUpdated(true,true); loadLiveStatus();
+  function start(){ cycle(true); markUpdated(true,true); loadLiveStatus();
     setInterval(()=>{ cycle(false); loadLiveStatus(); refreshSettings(); }, CONFIG.pollSeconds*1000); }
 
   /* ===== TV "OVERALL FASTEST" AUTO-FIT =====
@@ -802,146 +608,15 @@
   let activeCat=0, knockoutData=null, lastKnockoutStr='';
   let ktvOn=false, ktvCat=0, ktvInterval=null;
 
-  /* --- 'H5' → { col:7, row:4 } (both 0-based) --- */
-  function cellToIndex(ref){
-    const m=ref.match(/^([A-Za-z]+)(\d+)$/); if(!m) return null;
-    let col=0; for(const ch of m[1].toUpperCase()) col=col*26+(ch.charCodeAt(0)-64);
-    return {col:col-1, row:+m[2]-1};
-  }
-  /* --- 0-based col index → letter(s): 7 → 'H' --- */
-  function colLetter(n){ let s='',k=n+1;
-    while(k>0){s=String.fromCharCode(65+(k-1)%26)+s; k=Math.floor((k-1)/26);} return s; }
-
-  /* --- JSONP fetch for a whole class tab ---
-     Deliberately sent with NO `range` parameter. The gviz tq endpoint omits every
-     row that is blank across the REQUESTED range — not just leading or trailing
-     rows, ones in the middle too — and hands back no row numbers, so any code
-     that indexes by (sheetRow - rangeStart) shifts by a cumulative amount below
-     each dropped row. Asking for the whole tab means a row only disappears if it
-     is blank across all ~63 columns, and the helper columns either side of the
-     bracket keep every bracket row alive.
-     cb(table) rather than cb(rows) so the caller can map columns by the ids gviz
-     reports instead of by offset from a range origin. */
-  function loadOneRound(gid, cb){
-    const base=`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?gid=${gid}&headers=0&tq=select%20*`;
-    const cbName='__gvizKo'+(++_gvizSeq);
-    const script=document.createElement('script');
-    window[cbName]=function(resp){ delete window[cbName]; script.remove(); cb(resp&&resp.status==='ok'?resp.table:null); };
-    script.onerror=function(){ delete window[cbName]; script.remove(); cb(null); };
-    script.src=base+'&tqx=out:json;responseHandler:'+cbName;
-    document.head.appendChild(script);
-  }
-
-  const KO_HEADER_RE  = /round\s*of\s*16/i;
-  const KO_HEADER_ROW = 5;            // every class tab carries the round header on row 5
-  const KO_FINAL_RE   = /^final$/i;   // the sheet's own label above the first finalist
-
-  /* Two-stage bracket when there's a Round of 32. While it runs, show ONLY
-     Round of 32 + Round of 16 (who's racing, and where they go). The moment the
-     first Round of 16 time lands, drop Round of 32 and show the usual Round of
-     16 → Finals. Keyed off a Round of 16 TIME, not names: byes and seeds fill
-     Round of 16 slots before Round of 32 has finished. */
-  function applyR32Phase(rounds){
-    if(!rounds.R32) return;
-    const r16Started=(rounds.R16||[]).some(m=>parseTime(m.slot1.time)!=null||parseTime(m.slot2.time)!=null);
-    if(r16Started) delete rounds.R32;
-    else Object.keys(rounds).forEach(rk=>{ if(rk!=='R32'&&rk!=='R16') delete rounds[rk]; });
-  }
-
-  /* --- One fetch per category covering the whole tab --- */
-  function loadOneKnockoutTab(catCfg, cb){
-    const ROUND_KEYS=['R32','R16','QF','SF','F'];
-
-    let fetchedRows=[], colIdx={}, rowShift=0;
-
-    const cellText=(row,c)=>{ const cell=row&&row.c&&row.c[c]; if(cell==null) return '';
-      return String(cell.f!=null?cell.f:(cell.v!=null?cell.v:'')).trim(); };
-    const rowHas=(row,re)=>((row&&row.c)||[]).some((c,i)=>c&&re.test(cellText(row,i)));
-
-    /* 'T14' → the cell's text, corrected for any rows gviz dropped above it. */
-    function readCell(ref){
-      if(!ref) return ''; const p=cellToIndex(ref); if(!p) return '';
-      const c=colIdx[colLetter(p.col)]; if(c==null) return '';
-      return cellText(fetchedRows[p.row+rowShift], c);
-    }
-    /* 'T14' +1 col → 'U14';  'T14' -2 rows → 'T12' */
-    function shiftRef(ref,dc,dr){ const p=cellToIndex(ref); if(!p) return '';
-      return colLetter(p.col+dc)+(p.row+1+dr); }
-    /* Car number, driver (+1 col), time (+2 cols). Slots print the raw cell text,
-       so a faulted 0:00:000 is blanked here rather than shown as a real time. */
-    function slotAt(ref){ const tm=readCell(shiftRef(ref,2,0));
-      return {car:readCell(ref), driver:readCell(shiftRef(ref,1,0)), time:isZeroTime(tm)?'':tm}; }
-
-    loadOneRound(catCfg.gid, table=>{
-      fetchedRows=(table&&table.rows)||[];
-
-      // Map column letters from the ids gviz reports (cols[i].id is a real letter
-      // A, B, … BK), never from an offset into a requested range.
-      colIdx={}; ((table&&table.cols)||[]).forEach((col,i)=>{ if(col&&col.id) colIdx[col.id]=i; });
-
-      // A row blank across the ENTIRE tab is still dropped, so re-find the round
-      // header and correct every read by the residual shift.
-      const hIdx=fetchedRows.findIndex(row=>rowHas(row,KO_HEADER_RE));
-      rowShift = hIdx>=0 ? hIdx-(KO_HEADER_ROW-1) : 0;
-
-      // Misalignment guard. The sheet labels its own Final two rows above the
-      // first finalist, one column right of the car number. If that label is in
-      // the response but NOT where the config expects it, rows have gone missing
-      // and nothing below lines up — better to say so than to render names
-      // against the wrong matches. Tabs carrying no labels at all skip the check.
-      const finalDef=(catCfg.rounds.F||[])[0];
-      if(finalDef && fetchedRows.some(row=>rowHas(row,KO_FINAL_RE))
-         && !KO_FINAL_RE.test(readCell(shiftRef(finalDef.slot1,1,-2)))){
-        cb({name:catCfg.name, rounds:{}, error:'Bracket rows do not line up with the sheet.'}); return;
-      }
-
-      const roundResults={};
-      ROUND_KEYS.forEach(rk=>{
-        const defs=catCfg.rounds[rk]; if(!Array.isArray(defs)) return;
-        roundResults[rk]=defs.map(d=>({match:d.match, slot1:slotAt(d.slot1), slot2:slotAt(d.slot2)}));
-      });
-
-      let winnerCar='';
-      if(typeof catCfg.rounds.W==='string') winnerCar=readCell(catCfg.rounds.W);
-
-      // Which rounds to show is decided by where the bracket STARTED, not by which
-      // cells happen to be filled. Skip rounds before the first one carrying data
-      // (an 8-car field genuinely has no Round of 16), then render every round from
-      // there on IN FULL, empty slots included — each round column divides its
-      // height evenly among its matches, so dropping the ones the sheet has not
-      // filled in yet makes the survivors close ranks and stop lining up with the
-      // round they feed. Empty slots already render as "TBD".
-      /* Round of 32 is the exception: its unused slots are pre-filled "Bye", and a
-         lone driver against a Bye is just seeding, so it only counts as running
-         when at least one match has a real driver on BOTH sides. Otherwise the
-         bracket starts at the Round of 16 as before. */
-      const realSlot=s=>!!(s.car||s.driver)&&s.car!=='Bye'&&s.driver!=='Bye';
-      const hasData=rk=>(roundResults[rk]||[]).some(m=> rk==='R32'
-        ? realSlot(m.slot1)&&realSlot(m.slot2)
-        : m.slot1.car||m.slot1.driver||m.slot2.car||m.slot2.driver);
-      const firstLive=ROUND_KEYS.findIndex(hasData);
-      const rounds={};
-      if(firstLive>=0) ROUND_KEYS.slice(firstLive).forEach(rk=>{ if(roundResults[rk]) rounds[rk]=roundResults[rk]; });
-      applyR32Phase(rounds);
-
-      const fm=rounds['F'];
-      if(fm&&fm.length){
-        const final=fm[0];
-        if(winnerCar){ final.slot1.winner=final.slot1.car===winnerCar; final.slot2.winner=final.slot2.car===winnerCar; }
-        else{ const t0=parseTime(final.slot1.time),t1=parseTime(final.slot2.time);
-          if(t0!=null&&t1!=null){final.slot1.winner=t0<=t1; final.slot2.winner=!final.slot1.winner;}
-          else if(t0!=null) final.slot1.winner=true; else if(t1!=null) final.slot2.winner=true; }
-      }
-
-      cb({name:catCfg.name, rounds});
-    });
-  }
-
-  /* --- load all categories in parallel --- */
-  function loadKnockouts(cb){
-    const cats=CONFIG.knockouts.categories; const results=new Array(cats.length).fill(null); let remaining=cats.length;
-    cats.forEach((catCfg,i)=>{ loadOneKnockoutTab(catCfg, data=>{ results[i]=data;
-      if(--remaining===0) cb(results.every(r=>r===null)?null:results); }); });
+  /* Brackets come from the Web tab's knockout table, one per class in the
+     order the sheet lists them. rsweb.js shapeRounds decides which rounds
+     show: it skips the rounds before the first with data, keeps every slot of
+     the rest (so columns stay lined up), and runs the two-stage Round of 32
+     (R32 + R16 only until the first Round of 16 time lands). */
+  function koFromData(data){
+    return (data.knockouts||[])
+      .filter(ko=>!CONFIG.knockouts.hidden[normName(ko.name)])
+      .map(ko=>({name:ko.name, rounds:VRW.shapeRounds(ko.rounds,{live:true})}));
   }
 
   /* --- build one slot element --- */
@@ -961,7 +636,7 @@
     const bracket=el('lbBracket');
     const bempty=msg=>{ bracket.innerHTML='<div class="lb__bempty">'+msg+'</div>';
       bracket.classList.remove('has-r32'); fitKtvBracket(); };
-    if(!catData){ bempty('No data yet — check the sheet is shared ("Anyone with link") and published to the web, and that the CONFIG cell references still match the tab layout.'); return; }
+    if(!catData){ bempty('No knockout data yet.'); return; }
     if(catData.error){ bempty(catData.error); return; }
     if(!Object.keys(catData.rounds||{}).length){ bempty('Bracket not started yet.'); return; }
     const ROUND_LABELS={R32:'Round of 32', R16:'Round of 16', QF:'Quarter-Finals', SF:'Semi-Finals', F:'Finals'};
@@ -1035,30 +710,29 @@
     [...el('lbKcatBtns').children].forEach(b=>b.classList.toggle('active',+b.dataset.cat===i));
     if(knockoutData) renderBracket(knockoutData[i]);
   }
-  /* Build the category buttons from the (settings-filtered) CONFIG list. */
+  /* Category buttons follow the classes on the Web tab (minus hidden ones). */
+  let catNamesStr='';
   function buildCatButtons(){
     const wrap=el('lbKcatBtns');
-    wrap.innerHTML=CONFIG.knockouts.categories.map((cat,i)=>
-      `<button class="lb__kcatbtn${i===0?' active':''}" data-cat="${i}">${cat.name}</button>`).join('');
+    const cats=knockoutData||[];
+    if(activeCat>=cats.length) activeCat=0;
+    wrap.innerHTML=cats.map((cat,i)=>
+      `<button class="lb__kcatbtn${i===activeCat?' active':''}" data-cat="${i}">${cat.name}</button>`).join('');
     [...wrap.children].forEach(b=>b.onclick=()=>setCat(+b.dataset.cat));
   }
 
-  /* --- knockout polling cycle --- */
-  function knockoutCycle(){
-    loadKnockouts(cats=>{
-      if(!cats) return;
-      const str=JSON.stringify(cats);
-      const changed=str!==lastKnockoutStr; lastKnockoutStr=str;
-      knockoutData=cats;
-      if(changed){
-        if(ktvOn) renderBracket(knockoutData[ktvCat]);
-        else renderBracket(knockoutData[activeCat]);
-      }
-    });
-  }
-  function startKnockouts(){
-    knockoutCycle();
-    setInterval(knockoutCycle, CONFIG.pollSeconds*1000);
+  /* Called on every poll with the freshly parsed Web tab. */
+  function applyKnockouts(data){
+    const cats=koFromData(data);
+    const names=JSON.stringify(cats.map(c=>c.name));
+    const str=JSON.stringify(cats);
+    const changed=str!==lastKnockoutStr; lastKnockoutStr=str;
+    knockoutData=cats;
+    if(names!==catNamesStr){ catNamesStr=names; buildCatButtons(); if(ktvCat>=cats.length) ktvCat=0; }
+    if(changed){
+      if(ktvOn) renderBracket(knockoutData[ktvCat]);
+      else renderBracket(knockoutData[activeCat]);
+    }
   }
 
   /* --- knockout TV mode --- */
@@ -1230,9 +904,7 @@
 
   /* ===== BOOT: load settings first, apply, then start everything ===== */
   function boot(){
-    buildCatButtons();   // built from the (possibly filtered) category list
-    start();             // qualifying cycle + live badge + polling
-    startKnockouts();    // knockout cycle + polling
+    start();             // Web tab poll (qualifying + knockouts) + live badge + settings
   }
   // applyQfLayout covers the case where "Start TV" was clicked before this first
   // settings read landed — TV would otherwise be stuck on the hardcoded default.
